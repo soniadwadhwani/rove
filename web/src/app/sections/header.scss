@@ -1,0 +1,21 @@
+.pill {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
+  width: calc(100% - 32px); max-width: 1200px; height: 56px; padding: 0 12px 0 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 999px; background: color-mix(in srgb, #8fa68f 82%, var(--ivory)); backdrop-filter: blur(14px);
+  box-shadow: 0 6px 24px rgba(18, 33, 26, 0.12);
+}
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+// The emblem's circle only (cropped from the full logo, which has text arcs that are unreadable this small).
+.mark { width: 36px; height: 36px; border-radius: 50%; background: url('/logo-light.svg') -32px -19px / 98px auto no-repeat; filter: brightness(0.45); }
+.word { font: 700 15px/1 var(--font-body); letter-spacing: 0.32em; color: var(--forest); }
+nav { display: flex; align-items: center; gap: 4px; }
+nav a, nav button {
+  min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; border: 0; background: none;
+  font: 600 14px/1 var(--font-body); color: var(--forest); text-decoration: none; cursor: pointer;
+  transition: background var(--duration-hover);
+  &:hover { background: rgba(245, 241, 231, 0.45); }
+}
+@media (max-width: 575px) { nav a { display: none; } .word { letter-spacing: 0.22em; } }
+
+@media (max-width: 575px) { nav button { padding-inline: 8px; white-space: nowrap; } }

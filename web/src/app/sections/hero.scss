@@ -1,0 +1,24 @@
+.hero { position: relative; min-height: min(760px, 92vh); display: flex; align-items: center; background: var(--ink); color: var(--ivory); overflow: hidden; }
+.photo { position: absolute; inset: 0 0 0 auto; width: 72%; height: 100%; object-fit: cover; }
+// Earthy overlay: the photo dissolves into the dark forest on the left, where the text sits.
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 30%, rgba(18, 33, 26, 0.55) 52%, rgba(18, 33, 26, 0) 80%); }
+.content { position: relative; padding-block: 140px 96px; }
+.eyebrow { display: flex; align-items: center; gap: 14px; color: #cfdacd; margin-bottom: 28px; }
+.rule { width: 40px; height: 1px; background: #8fb094; }
+h1 { font-size: clamp(44px, 6vw, 72px); line-height: 1.05; max-width: 640px; }
+h1 em { color: #a9c3ab; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 40px; }
+.discover { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font: 500 14px/20px var(--font-body); color: #e3eadf; &:hover .ring { background: rgba(245, 241, 231, 0.14); } }
+.ring { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(245, 241, 231, 0.45); display: grid; place-items: center; transition: background var(--duration-hover); }
+
+// One orchestrated entrance on load (the only non-user-triggered motion on the page).
+.content > * { animation: rise var(--duration-move) ease-out both; }
+.content > :nth-child(2) { animation-delay: 80ms; }
+.content > :nth-child(3) { animation-delay: 160ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+@media (max-width: 767px) {
+  .photo { width: 100%; opacity: 0.65; }
+  .shade { background: linear-gradient(180deg, rgba(18, 33, 26, 0.55), var(--ink) 92%); }
+  .content { padding-block: 120px 64px; }
+}

@@ -1,0 +1,14 @@
+# Secrets: never commit your keys
+.env.local
+
+# Angular / Node
+web/node_modules/
+web/dist/
+web/.angular/
+
+# .NET
+api/bin/
+api/obj/
+*.user
+
+api/App_Data/

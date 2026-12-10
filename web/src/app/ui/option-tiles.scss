@@ -1,0 +1,24 @@
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; }
+.tile {
+  position: relative;
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  &:has(input:focus-visible) { outline: 2px solid var(--clay); outline-offset: 2px; }
+  display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 18px;
+  border: 1px solid var(--line); border-radius: 24px; background: transparent;
+  color: var(--forest); text-align: left; cursor: pointer; font: 600 15px/21px var(--font-body);
+  &:hover { border-color: var(--moss); }
+}
+.text { display: grid; gap: 2px; }
+.hint { font: 400 13px/18px var(--font-body); color: var(--muted); }
+.tick { width: 18px; height: 18px; display: grid; place-items: center; visibility: hidden; }
+.on { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.on .hint { color: var(--sage); }
+.on .tick { visibility: visible; }
+
+:host(.destination-options) {
+  display: block;
+  min-width: 0;
+
+  .tiles { flex-wrap: nowrap; overflow-x: auto; padding: 4px; }
+  .tile { flex: 0 0 auto; white-space: nowrap; }
+}

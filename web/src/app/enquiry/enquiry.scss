@@ -1,0 +1,12 @@
+:host { display: block; padding: 8px 8px 4px; }
+.head { display: flex; justify-content: space-between; gap: 16px; padding: 16px 16px 0; }
+.eyebrow { color: var(--clay-text); margin-bottom: 8px; }
+h2 { font-size: 30px; line-height: 38px; padding: 0 !important; }
+.close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; color: var(--forest); display: grid; place-items: center; &:hover { background: rgba(216, 208, 185, 0.5); } }
+.intro { color: var(--muted); margin-bottom: 20px; }
+form { display: flex; flex-direction: column; gap: 4px; }
+.done { display: flex; gap: 16px; align-items: flex-start; padding: 8px 0 16px; }
+.done-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: var(--ivory); display: grid; place-items: center; flex: none; }
+.banner { margin-top: 12px; padding: 12px; border-radius: var(--radius-input); background: #fbeceb; }
+mat-dialog-actions { padding: 8px 24px 20px; gap: 12px; }
+mat-error { display: flex; align-items: center; gap: 6px; }

@@ -1,0 +1,73 @@
+<div class="results">
+  @if (store.busy()) {
+    <!-- Skeleton + status text, never a spinner alone -->
+    <div class="loading" role="status" aria-live="polite">
+      <p class="status label">{{ store.busy() === 'building' ? 'Building your itinerary…' : 'Finding places that fit…' }}</p>
+      <div class="sk-grid">
+        @for (n of [1, 2, 3, 4]; track n) { <div class="skeleton card-sk"></div> }
+      </div>
+    </div>
+  } @else if (store.error()) {
+    <div class="message" role="alert">
+      <app-icon name="alert" [size]="24" />
+      <div>
+        <p class="title">{{ store.error() }}</p>
+        <div class="row-actions">
+          <button type="button" class="btn-rove" (click)="store.find(true)">Try again</button>
+          <button type="button" class="link" (click)="store.back()">Edit my answers</button>
+        </div>
+      </div>
+    </div>
+  } @else if (store.itinerary()) {
+    <app-itinerary />
+  } @else if (store.suggestions(); as result) {
+    @if (result.suggestions.length === 0) {
+      <!-- Budget too low: say what WOULD work -->
+      <div class="message" role="status">
+        <app-icon name="info" [size]="24" />
+        <div>
+          <p class="title">That budget is a little tight for this trip.</p>
+          <p class="sub">
+            @if (result.minBudget) { A trip like this needs roughly {{ inr(result.minBudget) }} (an estimate).
+              @if (result.maxDays) { With your budget, about {{ result.maxDays }} {{ result.maxDays === 1 ? 'day' : 'days' }} could work. } }
+          </p>
+          <div class="row-actions">
+            <button type="button" class="btn-rove" (click)="store.go(5)">Change budget</button>
+            <button type="button" class="link" (click)="store.go(4)">Shorten the trip</button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="head">
+        <div>
+          <p class="label kicker">{{ result.suggestions.length }} places that fit</p>
+          <h3>Pick one and we’ll plan it day by day.</h3>
+        </div>
+        @if (store.answers().budget) { <p class="within"><app-icon name="check" [size]="16" /> All within {{ inr(store.answers().budget!) }}</p> }
+      </div>
+
+      <p class="trip-context">{{ store.answers().days }} days · {{ store.answers().people }} {{ store.answers().people === 1 ? 'traveller' : 'travellers' }} · Estimates exclude flights</p>
+      <div class="suggestions">
+        @for (s of result.suggestions; track s.id) {
+          <article class="card">
+            <div class="description">
+              <p class="label country">{{ s.country }}</p>
+              <h4>{{ s.name }}</h4>
+              <p class="pitch">{{ s.pitch }}</p>
+              <details><summary>Trip highlights</summary>
+                <ul>@for (h of s.highlights; track $index) { <li>{{ h }}</li> }</ul>
+              </details>
+            </div>
+            @if (s.image) { <img class="photo" [src]="s.image" alt="" loading="lazy" /> }
+            <div class="booking">
+              <span class="label">Estimated total</span>
+              <strong class="price">{{ inr(s.estimate) }}</strong>
+              <button type="button" class="btn-rove" (click)="store.pick(s)" [attr.aria-label]="'Plan a trip to ' + s.name">Plan this trip</button>
+            </div>
+          </article>
+        }
+      </div>
+      <button type="button" class="link regen no-print" (click)="store.find(true)"><app-icon name="refresh" [size]="16" /> Show me different places</button>
+    }
+  }
+</div>

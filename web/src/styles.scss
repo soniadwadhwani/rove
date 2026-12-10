@@ -1,0 +1,119 @@
+@use '@angular/material' as mat;
+
+// ---- Angular Material theme: base palette + Manrope. Brand colours are applied just below. ----
+html {
+  @include mat.theme((color: mat.$green-palette, typography: 'Manrope Variable', density: 0));
+}
+
+// ---- Rove design tokens (DLS v2.0). Defined once, used everywhere. ----
+:root {
+  --forest: #243d32;
+  --moss: #54745a;
+  --sand: #d8d0b9;
+  --ivory: #f5f1e7;
+  --clay: #c77b48;
+  --clay-text: #a8582a;      // darker clay: meets 4.5:1 for small text on ivory
+  --ink: #12211a;            // hero / footer background
+  --sage: #cfe0cf;           // pale green used on dark surfaces
+  --muted: #55655a;          // secondary text (5.9:1 on ivory)
+  --line: #cfc6ac;           // hairlines
+  --font-heading: var(--font-body);
+  --font-body: 'Manrope Variable', system-ui, sans-serif;
+  --radius-input: 8px;
+  --radius-button: 12px;
+  --radius-card: 16px;
+  --radius-feature: 24px;
+  --space: 16px;
+  --duration-hover: 150ms;
+  --duration-state: 200ms;
+  --duration-move: 300ms;
+
+  // Point Material's system tokens at the Rove palette.
+  --mat-sys-primary: var(--forest);
+  --mat-sys-on-primary: var(--ivory);
+  --mat-sys-primary-container: #dfe8da;
+  --mat-sys-on-primary-container: var(--forest);
+  --mat-sys-secondary-container: #dfe8da;
+  --mat-sys-on-secondary-container: var(--forest);
+  --mat-sys-surface: var(--ivory);
+  --mat-sys-surface-container: #faf7ef;
+  --mat-sys-surface-container-high: #faf7ef;
+  --mat-sys-surface-container-highest: #efe9d9;
+  --mat-sys-on-surface: var(--forest);
+  --mat-sys-on-surface-variant: var(--muted);
+  --mat-sys-outline: #7f9083;
+  --mat-sys-outline-variant: var(--line);
+  --mat-sys-error: #b42318;
+  --mat-sys-corner-extra-small: var(--radius-input);
+  --mat-sys-corner-extra-large: var(--radius-feature);
+  --mat-dialog-subhead-font: var(--font-heading);
+  --mat-dialog-subhead-weight: 700;
+
+
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font: 400 16px/24px var(--font-body);
+  color: var(--forest);
+  background: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-body); font-weight: 700; margin: 0; letter-spacing: -0.035em; }
+p { margin: 0; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+section[id] { scroll-margin-top: 72px; }
+
+// Visible focus on every interactive element (WCAG).
+:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
+
+// ---- Shared building blocks ----
+.rove-container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
+@media (max-width: 767px) { .rove-container { padding-inline: 16px; } }
+
+// Small uppercase label (DLS: Manrope SemiBold, 12/16, letter-spaced).
+.label { font: 600 12px/16px var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; }
+
+.btn-rove, .btn-pale, .btn-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px; border-radius: var(--radius-button);
+  font: 600 15px/1 var(--font-body); text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  transition: background var(--duration-hover), color var(--duration-hover), border-color var(--duration-hover);
+}
+.btn-rove { background: var(--forest); color: var(--ivory); &:hover:not(:disabled) { background: #1b2f26; } }
+.btn-pale { background: var(--sage); color: var(--forest); border-radius: 999px; &:hover { background: #e3eee3; } }
+.btn-line { background: transparent; color: var(--forest); border-color: var(--moss); &:hover:not(:disabled) { background: rgba(84, 116, 90, 0.12); } }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+// Quiet text button (Back, Skip, "Start the conversation").
+.link {
+  background: none; border: 0; padding: 4px 0; cursor: pointer; color: inherit;
+  font: 600 14px/20px var(--font-body); text-decoration: none;
+  border-bottom: 1px solid currentColor; display: inline-flex; align-items: center; gap: 8px;
+}
+
+// Skeleton loading (never a spinner alone).
+.skeleton {
+  background: linear-gradient(90deg, #ebe5d4 25%, #f5f1e7 50%, #ebe5d4 75%) 0 0 / 200% 100%;
+  border-radius: var(--radius-input); animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+// Material form field + dialog polish shared by builder and enquiry form.
+.mat-mdc-form-field { width: 100%; }
+.mat-mdc-dialog-surface { border-radius: var(--radius-feature) !important; }
+.field-error { display: flex; gap: 6px; align-items: center; color: #b42318; font-size: 13px; line-height: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+// "Save as PDF" uses the browser print dialog: hide everything that isn't the itinerary.
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}

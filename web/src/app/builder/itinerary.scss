@@ -1,0 +1,60 @@
+.layout { margin-top: 8px; }
+.kicker { color: var(--clay-text); margin-bottom: 12px; }
+.summary-text { font-size: 18px; line-height: 30px; max-width: 620px; margin-bottom: 28px; }
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; margin-bottom: 28px; border-radius: var(--radius-input); background: #e8eef7; color: #1d3f78; font-size: 14px; line-height: 20px; }
+
+// ---- Sticky summary (dark feature panel) ----
+.summary { position: sticky; top: 88px; padding: 32px; border-radius: var(--radius-feature); background: var(--forest); color: var(--ivory); }
+.summary .kicker { color: #8fb094; }
+h3 { font-size: 34px; line-height: 40px; }
+.coords { margin-top: 10px; color: #b9c9bb; font-weight: 500; }
+dl { margin: 24px 0; div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(245, 241, 231, 0.16); } }
+dt { color: #b9c9bb; font-size: 14px; } dd { margin: 0; font-weight: 600; text-align: right; font-size: 14px; }
+.total { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; strong { font: 400 40px/48px var(--font-heading); } .label { color: #b9c9bb; } .note { color: #b9c9bb; font-size: 12px; line-height: 16px; } }
+mat-progress-bar { --mat-progress-bar-active-indicator-color: var(--clay); --mat-progress-bar-track-color: rgba(245, 241, 231, 0.2); --mat-progress-bar-track-height: 8px; --mat-progress-bar-active-indicator-height: 8px; border-radius: 999px; }
+.budget { display: flex; gap: 8px; align-items: center; margin: 12px 0 24px; font-size: 14px; font-weight: 600; }
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.btn-line.light { color: var(--ivory); border-color: rgba(245, 241, 231, 0.4); &:hover:not(:disabled) { background: rgba(245, 241, 231, 0.12); } }
+.link.light { color: var(--sage); align-self: flex-start; margin-top: 6px; }
+.fine { margin-top: 20px; color: #a9b9ab; font-size: 12px; line-height: 18px; }
+
+// ---- Day cards ----
+.day { margin-bottom: 24px; padding: 28px; background: #faf7ef; border: 1px solid var(--line); border-radius: var(--radius-card); }
+.day header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; .label { color: var(--clay-text); } }
+h4 { font: 400 26px/32px var(--font-heading); margin-top: 4px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; &:hover:not(:disabled) { background: rgba(216, 208, 185, 0.5); color: var(--forest); } }
+
+// Route line: a dotted vertical line connecting a clay marker at every activity.
+.route { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 2px dotted var(--moss); margin-left: 6px; }
+.route li { position: relative; padding-bottom: 24px; &:last-child { padding-bottom: 0; } }
+.marker { position: absolute; left: -37px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--clay); box-shadow: 0 0 0 4px #faf7ef; }
+.slot { color: var(--moss); margin-bottom: 6px; }
+.act { display: flex; justify-content: space-between; gap: 20px; }
+h5 { font: 700 17px/24px var(--font-body); margin: 0 0 4px; }
+.act-main p { color: var(--muted); font-size: 15px; line-height: 23px; }
+.cost { font: 700 15px/24px var(--font-body); white-space: nowrap; }
+.act-actions { display: flex; gap: 20px; margin-top: 10px; }
+.small { font-size: 13px; }
+.quiet { color: var(--muted); }
+
+.swap > .link { align-self: flex-start; }
+.swap { margin-top: 14px; padding: 16px; border-radius: var(--radius-input); background: var(--ivory); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.status { color: var(--moss); }
+.line { height: 44px; }
+.option {
+  display: flex; justify-content: space-between; gap: 16px; align-items: center; text-align: left; padding: 12px 14px; min-height: 52px;
+  border: 1px solid var(--line); border-radius: var(--radius-input); background: #faf7ef; cursor: pointer; font: 400 14px/20px var(--font-body); color: var(--forest);
+  transition: border-color var(--duration-hover), background var(--duration-hover);
+  &:hover { border-color: var(--forest); background: #fff; }
+  strong { display: block; } small { display: block; color: var(--muted); }
+}
+
+@media (max-width: 991px) { .summary { position: static; padding: 24px; } }
+@media (max-width: 575px) { .day { padding: 20px; } .act { flex-direction: column; gap: 4px; } }
+
+// Print: the itinerary only, on white, no sticky layout.
+@media print {
+  .summary { position: static; background: #fff; color: #000; border: 1px solid #999; * { color: #000 !important; } }
+  .day { break-inside: avoid; }
+  .col-lg-8, .col-lg-4 { width: 100% !important; }
+}

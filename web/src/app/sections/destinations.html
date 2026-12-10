@@ -1,0 +1,30 @@
+<section class="places no-print" id="destinations">
+  <div class="rove-container">
+    <div class="intro">
+      <div>
+        <p class="label kicker">The Rove experience · Places to discover</p>
+        <h2>Less searching.<br />More <em>discovering.</em></h2>
+      </div>
+      <p class="lead">How ROVE thinks, shown through three places that invite a different way of travelling.</p>
+    </div>
+
+    @for (f of features; track f.id; let i = $index) {
+      <article class="feature" [class.flip]="i === 1">
+        <div class="copy">
+          <p class="label eyebrow">{{ f.eyebrow }}</p>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+          <button type="button" class="link" (click)="choose(f, i)">{{ f.cta }} <app-icon name="arrow" [size]="16" /></button>
+        </div>
+        <figure class="frame" appScrollReveal>
+          <img [src]="f.image" [alt]="f.alt" loading="lazy" />
+          <figcaption>
+            <span class="label meta">{{ coords(f.lat, f.lon) }}</span>
+            <span class="name">{{ f.name }}, {{ f.country }}</span>
+            <span class="label meta">{{ f.tags }}</span>
+          </figcaption>
+        </figure>
+      </article>
+    }
+  </div>
+</section>

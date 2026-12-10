@@ -1,0 +1,95 @@
+@if (it(); as trip) {
+  <div class="row g-4 gx-lg-5 layout">
+    <!-- Summary comes first on mobile, and sticks to the right on desktop -->
+    <aside class="col-lg-4 order-first order-lg-last">
+      <div class="summary">
+        <p class="label kicker">Your trip</p>
+        <h3>{{ trip.name }}, {{ trip.country }}</h3>
+        <p class="label coords">{{ coords(trip.lat, trip.lon) }}</p>
+
+        <dl>
+          <div><dt>When</dt><dd>@if (a().startDate && a().endDate) { {{ dateLabel(a().startDate!) }} to {{ dateLabel(a().endDate!) }} } @else { Flexible, {{ trip.days.length }} days }</dd></div>
+          <div><dt>Travellers</dt><dd>{{ a().who }}, {{ a().people }}</dd></div>
+          <div><dt>Pace</dt><dd>{{ a().pace }}</dd></div>
+        </dl>
+
+        <div class="total">
+          <span class="label">Estimated total</span>
+          <strong>{{ inr(store.total()) }}</strong>
+          <span class="note">Approximate. Includes stay, food, local transport and activities. Excludes flights.</span>
+        </div>
+
+        @if (a().budget) {
+          <mat-progress-bar mode="determinate" [value]="percent()" aria-label="Share of your budget used" />
+          <p class="budget"><app-icon name="check" [size]="16" /> {{ inr(a().budget! - store.total()) }} left of your {{ inr(a().budget!) }} budget</p>
+        } @else {
+          <p class="budget">No budget limit set.</p>
+        }
+
+        <div class="actions no-print">
+          <button type="button" class="btn-pale" (click)="enquire()"><app-icon name="send" [size]="18" /> Enquire to book</button>
+          <button type="button" class="btn-line light" (click)="print()"><app-icon name="print" [size]="18" /> Save as PDF</button>
+          <button type="button" class="btn-line light" (click)="store.regenerate()"><app-icon name="refresh" [size]="18" /> Regenerate</button>
+          @if (canChoose()) { <button type="button" class="link light" (click)="store.backToSuggestions()">Choose a different place</button> }
+        </div>
+        <p class="fine">An enquiry is not a booking. Nothing is confirmed until the Rove team replies.</p>
+      </div>
+    </aside>
+
+    <div class="col-lg-8">
+      <p class="label kicker">Your itinerary</p>
+      <p class="summary-text">{{ trip.summary }}</p>
+
+      @if (!trip.aiGenerated) {
+        <p class="banner" role="status"><app-icon name="info" [size]="18" /> Our AI assistant wasn’t available, so this plan is built from the rules-only option using standard activity themes. Try Regenerate in a moment.</p>
+      }
+
+      @for (d of trip.days; track d.day; let di = $index) {
+        <article class="day">
+          <header>
+            <div><p class="label">Day {{ d.day }}</p><h4>{{ d.title }}</h4></div>
+            <button type="button" class="icon-btn no-print" [attr.aria-label]="'Remove day ' + d.day" [disabled]="trip.days.length === 1" (click)="store.removeDay(di)"><app-icon name="trash" /></button>
+          </header>
+
+          <!-- Route line: dotted line with a marker at every stop -->
+          <ol class="route">
+            @for (x of d.activities; track $index; let ai = $index) {
+              <li>
+                <span class="marker" aria-hidden="true"></span>
+                <p class="label slot">{{ x.slot }}</p>
+                <div class="act">
+                  <div class="act-main"><h5>{{ x.title }}</h5><p>{{ x.description }}</p></div>
+                  <span class="cost">{{ x.cost ? "≈ " + inr(x.cost) : "Free" }}</span>
+                </div>
+                <div class="act-actions no-print">
+                  <button type="button" class="link small" (click)="store.openSwap(di, ai)"><app-icon name="swap" [size]="16" /> Swap</button>
+                  <button type="button" class="link small quiet" [disabled]="d.activities.length === 1" (click)="store.removeActivity(di, ai)">Remove</button>
+                </div>
+
+                @let swap = store.swap();
+                @if (swap && swap.day === di && swap.act === ai) {
+                  <div class="swap no-print" role="region" aria-label="Alternative activities">
+                    @if (swap.options === null) {
+                      <p class="label status" role="status">Finding alternatives…</p>
+                      <div class="skeleton line"></div><div class="skeleton line"></div>
+                    } @else {
+                      @for (o of swap.options; track o.title) {
+                        <button type="button" class="option" (click)="store.applySwap(o)">
+                          <span><strong>{{ o.title }}</strong><small>{{ o.description }}</small></span>
+                          <span class="cost">{{ o.cost ? "≈ " + inr(o.cost) : "Free" }}</span>
+                        </button>
+                      } @empty {
+                        <p class="field-error">{{ swap.error || 'No alternatives fit your budget for this slot.' }}</p>
+                      }
+                    }
+                    <button type="button" class="link small" (click)="store.swap.set(null)">Cancel</button>
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        </article>
+      }
+    </div>
+  </div>
+}

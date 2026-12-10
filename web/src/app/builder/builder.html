@@ -1,0 +1,135 @@
+<section class="builder" id="journey">
+  <div class="rove-container">
+    <header class="intro no-print">
+      <div class="intro-top">
+        <div>
+          <p class="label kicker">Your journey</p>
+          <h2>Your next trip, your way.</h2>
+        </div>
+        <p class="sub">7 quick steps · All optional</p>
+      </div>
+
+      @if (history.entries().length) {
+        <details class="history"><summary>Recent explorations</summary><div class="recent">
+          @for (e of history.entries(); track e.key) {
+            <button type="button" class="chip-link" (click)="store.restore(e)">{{ historyLabel(e) }}</button>
+          }
+          <button type="button" class="link small" (click)="history.clear()">Clear</button>
+        </div></details>
+      }
+    </header>
+
+    <!-- Progress: finished steps stay clickable so any answer can be edited without losing the others -->
+    <ol class="progress no-print" aria-label="Progress">
+      @for (s of steps; track s.label; let i = $index) {
+        <li [class.active]="i === store.step()" [class.done]="i < store.step()">
+          <button type="button" [disabled]="i > store.furthest()" [attr.aria-current]="i === store.step() ? 'step' : null" (click)="go(i)">
+            <span class="dot">{{ i + 1 }}</span>
+            <span class="name">{{ s.label }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+
+    @if (store.step() === last) {
+      <app-results />
+    } @else {
+      <div class="panel">
+        <h3 class="q">{{ steps[store.step()].title }}</h3>
+        <p class="hint">{{ steps[store.step()].hint }}</p>
+
+        <div class="body">
+          @switch (store.step()) {
+            @case (0) {
+              <app-option-tiles label="Who is travelling" [options]="whoOptions" [value]="a().who" (valueChange)="setWho($event)" />
+              @if (hasGroup()) {
+                <div class="extras">
+                  <app-number-field label="How many people?" [min]="2" [max]="20" [value]="a().people" (valueChange)="store.patch({ people: $event, kids: 0 })" />
+                  @if (a().who === 'Family') {
+                    <app-number-field label="Any travellers under 12?" [min]="0" [max]="a().people - 1" [value]="a().kids" (valueChange)="store.patch({ kids: $event })" />
+                  }
+                </div>
+              }
+            }
+            @case (1) {
+              <div class="styles" role="group" aria-label="Travel styles">
+                @for (s of styles; track s) {
+                  <button class="chip-link style" type="button" [attr.aria-pressed]="a().styles.includes(s)" (click)="toggleStyle(s)">{{ s }}</button>
+                }
+              </div>
+            }
+            @case (2) {
+              <app-option-tiles class="destination-options" label="Where to" [options]="destOptions" [value]="a().destMode" (valueChange)="setDestMode($event)" />
+              @if (a().destMode === 'specific') {
+                <mat-form-field appearance="outline" class="place">
+                  <mat-label>Search destinations</mat-label>
+                  <input matInput [formControl]="placeCtrl" (input)="editPlace($any($event.target).value)" [matAutocomplete]="auto" autocomplete="off" />
+                  <mat-autocomplete #auto="matAutocomplete" (optionSelected)="choosePlace($event.option.value)">
+                    @for (p of places(); track p.id) { <mat-option [value]="p.name">{{ p.name }}, {{ p.country }}</mat-option> }
+                  </mat-autocomplete>
+                  @if (a().placeId) { <mat-hint>Great choice. Continue when you’re ready.</mat-hint> }
+                </mat-form-field>
+                @if (placeError()) {
+                  <p class="notice" role="status"><app-icon name="info" [size]="16" /> {{ placeError() }}</p>
+                }
+              }
+            }
+            @case (3) {
+              <app-option-tiles label="Dates" [options]="dateOptions" [value]="dateMode()" (valueChange)="setDateMode($event)" />
+              @if (dateMode() === 'dates') {
+                <mat-form-field appearance="outline" class="dates">
+                  <mat-label>Travel dates</mat-label>
+                  <mat-date-range-input [rangePicker]="picker" [min]="today">
+                    <input matStartDate placeholder="Start date" [value]="start()" (dateChange)="onStart($event.value)" />
+                    <input matEndDate [attr.aria-required]="!!start()" placeholder="End date" [value]="end()" (dateChange)="onEnd($event.value)" />
+                  </mat-date-range-input>
+                  <mat-datepicker-toggle matIconSuffix [for]="picker" />
+                  <mat-date-range-picker #picker />
+                  <mat-hint>@if (dateError() && start() && !end()) {
+                    <span class="field-error" role="alert">Choose an end date to continue.</span>
+                  } @else { The end date can’t be before the start date. }</mat-hint>
+                </mat-form-field>
+              }
+            }
+            @case (4) {
+              <app-number-field label="Number of days" [min]="1" [max]="30" [value]="a().days" (valueChange)="store.setDays($event)" />
+              @if (a().startDate) { <p class="notice"><app-icon name="info" [size]="16" /> Matches your dates. Change either one and the other follows.</p> }
+            }
+            @case (5) {
+              <div class="budget">
+                <p class="amount" aria-live="polite">{{ a().budget ? inr(a().budget!) : 'Unlimited budget' }}</p>
+                <mat-slider [min]="budget.min" [max]="unlimited" [step]="budget.step" discrete [displayWith]="shortRupees">
+                  <input matSliderThumb aria-label="Total trip budget in rupees" [value]="sliderBudget()" (valueChange)="setBudget($event === unlimited ? null : $event)" />
+                </mat-slider>
+                <div class="range-ends"><span>{{ inr(budget.min) }}</span><span>Unlimited</span></div>
+                <div class="presets">
+                  <span class="label">Suggested</span>
+                  @for (b of suggestedBudgets; track b) { <button type="button" class="chip-link" (click)="setBudget(b)">{{ inr(b) }}</button> }
+
+                </div>
+                <mat-form-field appearance="outline" class="custom-budget" subscriptSizing="dynamic">
+                  <mat-label>Custom budget (₹)</mat-label>
+                  <input matInput type="number" min="1" max="2147483647" step="1" [value]="a().budget ?? ''" (input)="customBudget($any($event.target))" />
+                </mat-form-field>
+                @if (budgetError()) { <p class="notice" role="alert">{{ budgetError() }}</p> }
+              </div>
+            }
+            @case (6) {
+              <app-option-tiles label="Pace" [options]="paceOptions" [value]="a().pace" (valueChange)="store.patch({ pace: $event })" />
+            }
+          }
+        </div>
+
+        <div class="controls">
+          <div class="left">
+            @if (store.step() > 0) { <button type="button" class="link quiet" (click)="go(store.step() - 1)">Back</button> }
+            <button type="button" class="link quiet" (click)="skip()">Skip this step</button>
+          </div>
+          <button type="button" class="btn-rove" (click)="go(store.step() + 1)">
+            {{ store.step() === last - 1 ? 'Show me places' : 'Continue' }} <app-icon name="arrow" />
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
