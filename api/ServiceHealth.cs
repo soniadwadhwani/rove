@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Rove.Api;
 
 public record ServiceCheck(string Name, string Status, string Detail);
@@ -28,10 +30,20 @@ public class ServiceHealth(HttpClient http, IConfiguration config)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Authorization = new("Bearer", key.Trim());
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseContentRead, ct);
             var code = (int)response.StatusCode;
+            if (response.IsSuccessStatusCode && name == "Groq")
+            {
+                var body = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+                var model = config["Groq:Model"];
+                if (!body.TryGetProperty("data", out var models) || models.ValueKind != JsonValueKind.Array)
+                    return new(name, "Unavailable", "Unexpected model-list response.");
+                var available = models.EnumerateArray().Any(m => m.TryGetProperty("id", out var id) && id.GetString() == model);
+                return available ? new(name, "Available", $"Planning model {model} is listed for this key.")
+                    : new(name, "Unavailable", $"Configured planning model {model} is missing from this key’s model list.");
+            }
             if (response.IsSuccessStatusCode)
-                return new(name, "Available", $"HTTP {code} · Authenticated {(name == "Groq" ? "model" : "domain")} lookup succeeded.");
+                return new(name, "Available", $"HTTP {code} · Authenticated domain lookup succeeded.");
             return code switch
             {
                 401 => new(name, "Unavailable", "HTTP 401 · Provider rejected the configured credential."),
@@ -43,6 +55,10 @@ public class ServiceHealth(HttpClient http, IConfiguration config)
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             return new(name, "Timed out", "Provider did not respond within five seconds.");
+        }
+        catch (JsonException)
+        {
+            return new(name, "Unavailable", "Provider returned invalid JSON.");
         }
         catch (HttpRequestException ex)
         {
