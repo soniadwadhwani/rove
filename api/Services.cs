@@ -29,36 +29,42 @@ public class GroqClient(HttpClient http, IConfiguration config, ILogger<GroqClie
 {
     public async Task<T?> AskAsync<T>(string system, string user, CancellationToken ct) where T : class
     {
-        var key = config["GROQ_API_KEY"];
-        if (string.IsNullOrWhiteSpace(key)) return null;
+        string[] keyNames = ["GROQ_API_KEY", "GROQ_API_KEY_BACKUP1", "GROQ_API_KEY_BACKUP2", "GROQ_API_KEY_BACKUP3"];
+        var keys = keyNames.Select(name => config[name]?.Trim())
+            .Where(key => !string.IsNullOrEmpty(key)).Distinct(StringComparer.Ordinal);
 
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(config.GetValue("Groq:TimeoutSeconds", 20)));
 
-            using var req = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
+            foreach (var key in keys)
             {
-                Content = JsonContent.Create(new
+                using var req = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
                 {
-                    model = config["Groq:Model"],
-                    temperature = 0.7,
-                    response_format = new { type = "json_object" }, // forces valid JSON text
-                    messages = new object[]
+                    Content = JsonContent.Create(new
                     {
-                        new { role = "system", content = system },
-                        new { role = "user", content = user }
-                    }
-                })
-            };
-            req.Headers.Authorization = new("Bearer", key);
+                        model = config["Groq:Model"],
+                        temperature = 0.7,
+                        response_format = new { type = "json_object" }, // forces valid JSON text
+                        messages = new object[]
+                        {
+                            new { role = "system", content = system },
+                            new { role = "user", content = user }
+                        }
+                    })
+                };
+                req.Headers.Authorization = new("Bearer", key);
 
-            using var res = await http.SendAsync(req, timeout.Token);
-            res.EnsureSuccessStatusCode();
+                using var res = await http.SendAsync(req, timeout.Token);
+                if (res.StatusCode == System.Net.HttpStatusCode.TooManyRequests) continue;
+                res.EnsureSuccessStatusCode();
 
-            var body = await res.Content.ReadFromJsonAsync<JsonElement>(timeout.Token);
-            var text = body.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-            return JsonSerializer.Deserialize<T>(text!, Json.Web);
+                var body = await res.Content.ReadFromJsonAsync<JsonElement>(timeout.Token);
+                var text = body.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+                return JsonSerializer.Deserialize<T>(text!, Json.Web);
+            }
+            return null;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException
                                       or KeyNotFoundException or InvalidOperationException or ArgumentNullException)

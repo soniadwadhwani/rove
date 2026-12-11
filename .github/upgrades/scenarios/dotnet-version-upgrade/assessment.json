@@ -1,0 +1,402 @@
+{
+  "assessmentRevision": "4843a76e-b553-43d6-b683-c26cb0ffb495",
+  "settings": {
+    "components": {
+      "code": true,
+      "binaries": false
+    },
+    "targetId": "net11.0",
+    "targetDisplayName": ".NETCoreApp,Version=v11.0"
+  },
+  "analysisStartTime": "2026-12-11T02:34:41.574027Z",
+  "analysisEndTime": "2026-12-11T02:34:43.941955Z",
+  "privacyModeHelpUrl": "https://go.microsoft.com/fwlink/?linkid=2270980",
+  "stats": {
+    "summary": {
+      "projects": 1,
+      "issues": 3,
+      "incidents": 10,
+      "effort": 10
+    },
+    "charts": {
+      "severity": {
+        "Mandatory": 2,
+        "Optional": 0,
+        "Potential": 8,
+        "Information": 0
+      },
+      "category": {
+        "Project": 1,
+        "Api": 9
+      }
+    }
+  },
+  "projects": [
+    {
+      "path": "api/Rove.Api.csproj",
+      "startingProject": true,
+      "issues": 3,
+      "storyPoints": 10,
+      "properties": {
+        "appName": "Rove.Api",
+        "projectKind": "AspNetCore",
+        "frameworks": [
+          "net8.0"
+        ],
+        "languages": [
+          "C#"
+        ],
+        "tools": [
+          "MSBuild"
+        ],
+        "isSdkStyle": true,
+        "isTestProject": false,
+        "numberOfFiles": 8,
+        "numberOfCodeFiles": 4,
+        "linesTotal": 622,
+        "linesOfCode": 581,
+        "totalApiScanned": 1964,
+        "minLinesOfCodeToChange": 9,
+        "maxLinesOfCodeToChange": 9
+      },
+      "ruleInstances": [
+        {
+          "incidentId": "40e9bc66-69b9-4e1d-8a0e-30024f8e161c",
+          "ruleId": "Project.0002",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Current target framework: net8.0\nRecommended target framework: net11.0",
+              "protected": "Current target framework: net8.0\nRecommended target framework: net11.0"
+            },
+            "kind": "File",
+            "path": "api/Rove.Api.csproj",
+            "snippet": "Current target framework: net8.0\nRecommended target framework: net11.0",
+            "protectedSnippet": "Current target framework: net8.0\nRecommended target framework: net11.0",
+            "properties": {
+              "CurrentTargetFramework": "net8.0",
+              "RecommendedTargetFramework": "net11.0"
+            }
+          }
+        },
+        {
+          "incidentId": "529669c3-e516-4a54-9093-1177ab3f394b",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: DateOnly and TimeOnly TryParse methods throw for invalid input ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "return r with\n        {\n            Who = Whos.Contains(r.Who) ? r.Who : \u0022Solo\u0022,\n            People = people,\n            Kids = Math.Clamp(r.Kids, 0, people),\n            Styles = (r.Styles ?? []).Where(AllStyles.Contains).Distinct().ToArray(),\n            DestMode = Modes.Contains(r.DestMode) ? r.DestMode : \u0022surprise\u0022,\n            Days = Math.Clamp(r.Days, 1, 30),\n            Budget = r.Budget is \u003E 0 ? r.Budget : null,\n            Pace = Paces.Contains(r.Pace) ? r.Pace : \u0022Balanced\u0022,\n            StartDate = DateOnly.TryParse(r.StartDate, out var d) ? d.ToString(\u0022yyyy-MM-dd\u0022) : null\n        };",
+              "protected": "M:System.DateOnly.TryParse(System.String,System.DateOnly@)"
+            },
+            "kind": "File",
+            "path": "api/TripPlanner.cs",
+            "snippet": "return r with\n        {\n            Who = Whos.Contains(r.Who) ? r.Who : \u0022Solo\u0022,\n            People = people,\n            Kids = Math.Clamp(r.Kids, 0, people),\n            Styles = (r.Styles ?? []).Where(AllStyles.Contains).Distinct().ToArray(),\n            DestMode = Modes.Contains(r.DestMode) ? r.DestMode : \u0022surprise\u0022,\n            Days = Math.Clamp(r.Days, 1, 30),\n            Budget = r.Budget is \u003E 0 ? r.Budget : null,\n            Pace = Paces.Contains(r.Pace) ? r.Pace : \u0022Balanced\u0022,\n            StartDate = DateOnly.TryParse(r.StartDate, out var d) ? d.ToString(\u0022yyyy-MM-dd\u0022) : null\n        };",
+            "protectedSnippet": "M:System.DateOnly.TryParse(System.String,System.DateOnly@)",
+            "label": "M:System.DateOnly.TryParse(System.String,System.DateOnly@)",
+            "properties": {
+              "CharCount": "16180"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/core-libraries/11/dateonly-timeonly-tryparse-argumentexception.md",
+                "isCustom": false
+              }
+            ],
+            "line": 23,
+            "column": 8
+          }
+        },
+        {
+          "incidentId": "03597b51-5cd8-4776-a71a-f686688e740b",
+          "ruleId": "Api.0003",
+          "description": "Breaking change - Streaming HTTP responses enabled by default in browser HTTP clients ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "using var req = new HttpRequestMessage(HttpMethod.Post, \u0022https://api.resend.com/emails\u0022)\n            {\n                Content = JsonContent.Create(new\n                {\n                    from = \u0022Rove \u003Conboarding@resend.dev\u003E\u0022, // Resend\u0027s test sender\n                    to = new[] { to },\n                    reply_to = e.Email,                    // so the team can reply straight to the traveller\n                    subject = $\u0022{kind} enquiry from {e.Name}\u0022,\n                    text\n                })\n            };",
+              "protected": "T:System.Net.Http.HttpContent"
+            },
+            "kind": "File",
+            "path": "api/Services.cs",
+            "snippet": "using var req = new HttpRequestMessage(HttpMethod.Post, \u0022https://api.resend.com/emails\u0022)\n            {\n                Content = JsonContent.Create(new\n                {\n                    from = \u0022Rove \u003Conboarding@resend.dev\u003E\u0022, // Resend\u0027s test sender\n                    to = new[] { to },\n                    reply_to = e.Email,                    // so the team can reply straight to the traveller\n                    subject = $\u0022{kind} enquiry from {e.Name}\u0022,\n                    text\n                })\n            };",
+            "protectedSnippet": "T:System.Net.Http.HttpContent",
+            "label": "T:System.Net.Http.HttpContent",
+            "properties": {
+              "CharCount": "5616"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/default-http-streaming.md",
+                "isCustom": false
+              }
+            ],
+            "line": 91,
+            "column": 12
+          }
+        },
+        {
+          "incidentId": "69af4584-013d-4249-93bc-3ae6822b63dd",
+          "ruleId": "Api.0003",
+          "description": "Breaking change - Streaming HTTP responses enabled by default in browser HTTP clients ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var body = await res.Content.ReadFromJsonAsync\u003CJsonElement\u003E(timeout.Token);",
+              "protected": "T:System.Net.Http.HttpContent"
+            },
+            "kind": "File",
+            "path": "api/Services.cs",
+            "snippet": "var body = await res.Content.ReadFromJsonAsync\u003CJsonElement\u003E(timeout.Token);",
+            "protectedSnippet": "T:System.Net.Http.HttpContent",
+            "label": "T:System.Net.Http.HttpContent",
+            "properties": {
+              "CharCount": "5616"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/default-http-streaming.md",
+                "isCustom": false
+              }
+            ],
+            "line": 62,
+            "column": 16
+          }
+        },
+        {
+          "incidentId": "b16bf0df-2939-445a-a2d5-0ed30993526f",
+          "ruleId": "Api.0003",
+          "description": "Breaking change - Streaming HTTP responses enabled by default in browser HTTP clients ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "using var req = new HttpRequestMessage(HttpMethod.Post, \u0022chat/completions\u0022)\n                {\n                    Content = JsonContent.Create(new\n                    {\n                        model = config[\u0022Groq:Model\u0022],\n                        temperature = 0.7,\n                        response_format = new { type = \u0022json_object\u0022 }, // forces valid JSON text\n                        messages = new object[]\n                        {\n                            new { role = \u0022system\u0022, content = system },\n                            new { role = \u0022user\u0022, content = user }\n                        }\n                    })\n                };",
+              "protected": "T:System.Net.Http.HttpContent"
+            },
+            "kind": "File",
+            "path": "api/Services.cs",
+            "snippet": "using var req = new HttpRequestMessage(HttpMethod.Post, \u0022chat/completions\u0022)\n                {\n                    Content = JsonContent.Create(new\n                    {\n                        model = config[\u0022Groq:Model\u0022],\n                        temperature = 0.7,\n                        response_format = new { type = \u0022json_object\u0022 }, // forces valid JSON text\n                        messages = new object[]\n                        {\n                            new { role = \u0022system\u0022, content = system },\n                            new { role = \u0022user\u0022, content = user }\n                        }\n                    })\n                };",
+            "protectedSnippet": "T:System.Net.Http.HttpContent",
+            "label": "T:System.Net.Http.HttpContent",
+            "properties": {
+              "CharCount": "5616"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/default-http-streaming.md",
+                "isCustom": false
+              }
+            ],
+            "line": 42,
+            "column": 16
+          }
+        },
+        {
+          "incidentId": "2156e8ac-15b5-43f9-b384-db85497107b7",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: Support for empty environment variables ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "Environment.SetEnvironmentVariable(parts[0].Trim(), parts[1].Trim());",
+              "protected": "M:System.Environment.SetEnvironmentVariable(System.String,System.String)"
+            },
+            "kind": "File",
+            "path": "api/Program.cs",
+            "snippet": "Environment.SetEnvironmentVariable(parts[0].Trim(), parts[1].Trim());",
+            "protectedSnippet": "M:System.Environment.SetEnvironmentVariable(System.String,System.String)",
+            "label": "M:System.Environment.SetEnvironmentVariable(System.String,System.String)",
+            "properties": {
+              "CharCount": "5411"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/core-libraries/9.0/empty-env-variable.md",
+                "isCustom": false
+              }
+            ],
+            "line": 116,
+            "column": 16
+          }
+        },
+        {
+          "incidentId": "e0801777-72b2-4fc0-87a6-c988c8036e71",
+          "ruleId": "Api.0001",
+          "description": "Breaking change: DynamicallyAccessedMembers annotation removed from trim-unsafe configuration APIs ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "var origins = builder.Configuration.GetSection(\u0022Cors:Origins\u0022).Get\u003Cstring[]\u003E() ?? [];",
+              "protected": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)"
+            },
+            "kind": "File",
+            "path": "api/Program.cs",
+            "snippet": "var origins = builder.Configuration.GetSection(\u0022Cors:Origins\u0022).Get\u003Cstring[]\u003E() ?? [];",
+            "protectedSnippet": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)",
+            "label": "M:Microsoft.Extensions.Configuration.ConfigurationBinder.Get\u0060\u00601(Microsoft.Extensions.Configuration.IConfiguration)",
+            "properties": {
+              "CharCount": "5411"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/extensions/10.0/dynamically-accessed-members-configuration.md",
+                "isCustom": false
+              }
+            ],
+            "line": 16,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "1503843e-f53b-4ac1-ada2-1e6a8d73ae1e",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "builder.Services.AddHttpClient\u003CGroqClient\u003E(c =\u003E\n    c.BaseAddress = new Uri(builder.Configuration[\u0022Groq:BaseUrl\u0022] ?? \u0022https://api.groq.com/openai/v1/\u0022));",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "api/Program.cs",
+            "snippet": "builder.Services.AddHttpClient\u003CGroqClient\u003E(c =\u003E\n    c.BaseAddress = new Uri(builder.Configuration[\u0022Groq:BaseUrl\u0022] ?? \u0022https://api.groq.com/openai/v1/\u0022));",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "5411"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 11,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "902c09a5-703e-4029-9a5d-709da0f61c2d",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "builder.Services.AddHttpClient\u003CGroqClient\u003E(c =\u003E\n    c.BaseAddress = new Uri(builder.Configuration[\u0022Groq:BaseUrl\u0022] ?? \u0022https://api.groq.com/openai/v1/\u0022));",
+              "protected": "M:System.Uri.#ctor(System.String)"
+            },
+            "kind": "File",
+            "path": "api/Program.cs",
+            "snippet": "builder.Services.AddHttpClient\u003CGroqClient\u003E(c =\u003E\n    c.BaseAddress = new Uri(builder.Configuration[\u0022Groq:BaseUrl\u0022] ?? \u0022https://api.groq.com/openai/v1/\u0022));",
+            "protectedSnippet": "M:System.Uri.#ctor(System.String)",
+            "label": "M:System.Uri.#ctor(System.String)",
+            "properties": {
+              "CharCount": "5411"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 11,
+            "column": 0
+          }
+        },
+        {
+          "incidentId": "128e666e-0841-4a92-aa2b-ae9bf4b4efc8",
+          "ruleId": "Api.0003",
+          "description": "Breaking change: URI length limits removed ",
+          "projectPath": "api/Rove.Api.csproj",
+          "state": "Active",
+          "location": {
+            "snippetModel": {
+              "unrestricted": "builder.Services.AddHttpClient\u003CGroqClient\u003E(c =\u003E\n    c.BaseAddress = new Uri(builder.Configuration[\u0022Groq:BaseUrl\u0022] ?? \u0022https://api.groq.com/openai/v1/\u0022));",
+              "protected": "T:System.Uri"
+            },
+            "kind": "File",
+            "path": "api/Program.cs",
+            "snippet": "builder.Services.AddHttpClient\u003CGroqClient\u003E(c =\u003E\n    c.BaseAddress = new Uri(builder.Configuration[\u0022Groq:BaseUrl\u0022] ?? \u0022https://api.groq.com/openai/v1/\u0022));",
+            "protectedSnippet": "T:System.Uri",
+            "label": "T:System.Uri",
+            "properties": {
+              "CharCount": "5411"
+            },
+            "links": [
+              {
+                "title": "API documentation",
+                "url": "https://github.com/dotnet/docs/blob/main/docs/core/compatibility/networking/10.0/uri-length-limits-removed.md",
+                "isCustom": false
+              }
+            ],
+            "line": 11,
+            "column": 0
+          }
+        }
+      ],
+      "features": []
+    }
+  ],
+  "rules": {
+    "Project.0002": {
+      "id": "Project.0002",
+      "isFeature": false,
+      "description": "Project\u0027s target framework(s) needs to be changed to the new target framework that you selected for this upgrade.\n\nDuring upgrade target framework will be adjusted to corresponding platform when applicable. In some cases project would result in multiple target frameworks after the upgrade if it was using features that now have their own platforms in modern .NET frameworks (windows, iOS, Android etc).",
+      "label": "Project\u0027s target framework(s) needs to be changed",
+      "severity": "Mandatory",
+      "effort": 1,
+      "links": [
+        {
+          "title": "Overview of porting from .NET Framework to .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2265227",
+          "isCustom": false
+        },
+        {
+          "title": ".NET project SDKs",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2265226",
+          "isCustom": false
+        }
+      ]
+    },
+    "Api.0003": {
+      "id": "Api.0003",
+      "isFeature": false,
+      "description": "API has a behavioral change in selected .NET version: code and binaries may behave differently at runtime without needing recompilation, but the new behavior might be undesirable and require updates.",
+      "label": "Behavioral change in selected .NET version",
+      "severity": "Potential",
+      "effort": 1
+    },
+    "Api.0001": {
+      "id": "Api.0001",
+      "isFeature": false,
+      "description": "API is binary incompatible for selected .NET version: affects existing binaries, often requiring recompilation, because the API has changed in a way that prevents older binaries from loading or executing.",
+      "label": "Binary incompatible for selected .NET version",
+      "severity": "Mandatory",
+      "effort": 1,
+      "links": [
+        {
+          "title": "Breaking changes in .NET",
+          "url": "https://go.microsoft.com/fwlink/?linkid=2262679",
+          "isCustom": false
+        }
+      ]
+    }
+  }
+}
