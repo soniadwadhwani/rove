@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service health · Rove</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#193d34;font:1rem/1.5 system-ui,sans-serif}main{max-width:48rem;margin:8vh auto;padding:1.5rem}h1{font:500 clamp(2.5rem,7vw,4rem)/1.1 Georgia,serif;margin:.5rem 0 1rem}article{background:white;border:1px solid #d8dfd8;border-radius:.8rem;padding:1rem 1.25rem;margin:.75rem 0}h2{font-size:1.1rem;margin:0}article p{margin:.35rem 0 0;color:#40554e}button{background:#204f40;color:white;border:0;border-radius:.5rem;padding:.7rem 1rem;font:inherit;cursor:pointer}button:disabled{opacity:.65}strong{float:right;color:#874522}strong[data-ok=true]{color:#206544}
+</style>
+<main>
+<header>Rove</header><h1>Service health</h1>
+<p>Checks API access, Groq’s model list, and Resend’s domain list. A sending-only Resend key may deny the domain lookup.</p>
+<button id="refresh" type="button">Check again</button>
+<section id="results" aria-live="polite"></section>
+<p id="time"></p>
+</main>
+<script>
+const results = document.querySelector('#results');
+const button = document.querySelector('#refresh');
+function row(name, status, detail) {
+  const card = document.createElement('article');
+  const title = document.createElement('h2');
+  const label = document.createElement('strong');
+  const note = document.createElement('p');
+  title.textContent = name;
+  label.textContent = status;
+  label.dataset.ok = String(status === 'Available');
+  note.textContent = detail;
+  title.append(label);
+  card.append(title, note);
+  results.append(card);
+}
+async function check() {
+  button.disabled = true;
+  document.querySelector('#time').textContent = 'Checking services…';
+  results.replaceChildren();
+  let reason = 'Network request failed. Check your connection and the frontend API rewrite.';
+  let checkedAt = new Date();
+  try {
+    const response = await fetch('/api/health', {cache:'no-store', signal:AbortSignal.timeout(30000)});
+    reason = 'HTTP ' + response.status + ' · Health endpoint returned an unexpected response. Check the deployment and API rewrite.';
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (!Array.isArray(data.services) || data.services.length !== 2) throw new Error();
+    checkedAt = new Date(data.checkedAt);
+    row('Rove API', 'Available', 'HTTP 200 · Health endpoint responded.');
+    for (const item of data.services) row(item.name, item.status, item.detail);
+  } catch (error) {
+    if (error.name === 'TimeoutError') reason = 'The health endpoint did not respond within 30 seconds.';
+    row('Rove API', 'Unavailable', reason);
+    for (const name of ['Groq','Resend']) row(name, 'Unknown', 'The API could not report this check.');
+  } finally {
+    document.querySelector('#time').textContent = 'Last checked ' + checkedAt.toLocaleString();
+    button.disabled = false;
+  }
+}
+button.addEventListener('click', check);
+check();
+</script>
+</html>

@@ -27,10 +27,11 @@ public class DestinationStore
 // Returns null on ANY problem (no key, timeout, bad JSON) so callers can use the rules-only fallback.
 public class GroqClient(HttpClient http, IConfiguration config, ILogger<GroqClient> log)
 {
+    internal static readonly string[] KeyNames = ["GROQ_API_KEY", "GROQ_API_KEY_BACKUP1", "GROQ_API_KEY_BACKUP2", "GROQ_API_KEY_BACKUP3"];
+
     public async Task<T?> AskAsync<T>(string system, string user, CancellationToken ct) where T : class
     {
-        string[] keyNames = ["GROQ_API_KEY", "GROQ_API_KEY_BACKUP1", "GROQ_API_KEY_BACKUP2", "GROQ_API_KEY_BACKUP3"];
-        var keys = keyNames.Select(name => config[name]?.Trim())
+        var keys = KeyNames.Select(name => config[name]?.Trim())
             .Where(key => !string.IsNullOrEmpty(key)).Distinct(StringComparer.Ordinal);
 
         try

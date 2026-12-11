@@ -7,6 +7,8 @@ LoadEnvFile();
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddOutputCache();
+builder.Services.AddHttpClient<ServiceHealth>(client => client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddSingleton<DestinationStore>();
 builder.Services.AddSingleton<TripPlanner>();
 builder.Services.AddHttpClient<GroqClient>(c =>
@@ -35,6 +37,13 @@ builder.Services.AddRateLimiter(o =>
 var app = builder.Build();
 app.UseCors();
 app.UseRateLimiter();
+
+app.UseOutputCache();
+app.MapGet("/health", (IWebHostEnvironment env) =>
+    Results.File(Path.Combine(env.WebRootPath, "health.html"), "text/html; charset=utf-8"));
+app.MapGet("/api/health", async (ServiceHealth health, CancellationToken ct) =>
+    Results.Ok(new { checkedAt = DateTimeOffset.UtcNow, services = await health.CheckAsync(ct) }))
+    .CacheOutput(policy => policy.Expire(TimeSpan.FromSeconds(15)));
 
 // Autocomplete for "A specific place" (FR-02).
 app.MapGet("/api/destinations", (string? q, DestinationStore store) =>
