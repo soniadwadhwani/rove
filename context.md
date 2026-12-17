@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Rove helps Indian travellers answer two related questions before booking a holiday. Where can the group go within its budget, and what would each day there look like? The traveller supplies preferences through a guided web form. Rove searches a catalogue of 24 destinations, estimates costs in Indian rupees (INR) for the entire group, and builds an editable itinerary. A traveller can print the plan or send it to the Rove team with a request for follow-up.
+Rove helps Indian travellers answer two related questions before booking a holiday. Where can the group go within its budget, and what would each day there look like? The traveller supplies preferences through a guided web form. Rove searches a catalogue of 24 destinations (12 in India and 12 international), estimates costs in Indian rupees (INR) for the entire group, and builds an editable itinerary. A traveller can print the plan or send it to the Rove team with a request for follow-up.
 
 The central design decision is visible in the division of work. Application code chooses affordable destinations and controls the arithmetic. An optional language model supplies descriptions and proposes activities. The planner can still produce a result when that service is unavailable.
 
@@ -60,6 +60,17 @@ Returning visitors can also open a history entry directly at the results step. A
 | Vercel configuration and Docker | Angular project config and .NET 11 multi-stage Dockerfile | Static frontend build, API forwarding and backend packaging. |
 | Test configuration | npm test script and TypeScript spec config | The script invokes ng test, but angular.json has no test target. No tracked application test suite or .NET test project was identified. |
 
+### Testing and quality assurance
+
+| Evidence category | Finding |
+|---|---|
+| Recorded build verification | The .NET 11 upgrade record reports a successful API build with SDK 11.0.101, zero warnings and zero errors. This establishes compilation at the time of the upgrade. |
+| Recorded manual testing | The same record reports one runtime smoke check. `GET /api/destinations?q=india` returned six results. The record explicitly leaves external HTTP calls, locale-sensitive dates and environment overrides unverified. No comparable end-to-end traveller journey is documented. |
+| Automated application tests | The frontend declares `npm test` and a spec configuration referring to Vitest globals and `src/**/*.spec.ts`. The Angular workspace lacks a test target. No first-party spec cases, backend test project, CI test workflow or automated run report were found. The upgrade plan records that coverage work was skipped. |
+| Recommended future QA | Unit-test exact-budget equality and one rupee below the floor. Exercise malformed model output, provider timeouts and both enquiry delivery paths with controlled dependencies. Test one browser journey covering keyboard selection, a swap, history restoration and print layout. |
+
+Evidence comes from the [manual execution record](.github/upgrades/scenarios/dotnet-version-upgrade/scenario-instructions.md), [upgrade plan](.github/upgrades/scenarios/dotnet-version-upgrade/plan.md), [npm scripts](web/package.json), [spec configuration](web/tsconfig.spec.json) and [Angular targets](web/angular.json).
+
 ## 6. Overall system architecture
 
 The application has two executable parts. Angular renders the interface and owns each traveller's working state. The ASP.NET Core API accepts self-contained requests, loads reference data and orchestrates provider calls. A request for an itinerary includes the trip answers because the backend does not maintain a server-side trip session.
@@ -110,6 +121,69 @@ sequenceDiagram
   T-->>B: Signals update the view
 ```
 
+### Page composition and navigation
+
+The hero offers two entry points. “Begin your journey” moves directly to the builder, while the discovery link leads to the photographic destination features. The floating header’s “How it works” button opens a Material guide dialog. The similarly named footer link jumps to the builder. Contact buttons in the header, lower call-to-action and footer all open the general enquiry form. The traveller can therefore explore a place, start with preferences or contact the team from the same page. [Header](web/src/app/sections/header.ts) · [Hero](web/src/app/sections/hero.ts) · [Featured destinations](web/src/app/sections/destinations.ts) · [Footer](web/src/app/sections/footer.ts)
+
+```mermaid
+flowchart TD
+  App --> Header
+  App --> Hero
+  App --> Builder
+  App --> Destinations
+  App --> Cta
+  App --> Footer
+  Header -->|Opens| HowItWorks
+  Builder --> OptionTiles
+  Builder --> NumberField
+  Builder --> Results
+  Results -->|Plan available| Itinerary
+  Itinerary -->|Attaches plan text| EnquiryService
+  Header --> EnquiryService
+  Cta --> EnquiryService
+  Footer --> EnquiryService
+  EnquiryService -->|Opens| EnquiryDialog
+```
+
+### Guided builder and destination selection
+
+The progress indicator covers seven input steps and a final results step. The initial trip is a solo traveller, five flexible days, balanced pace, open destination and no budget cap. The store tracks the furthest step reached so visitors can revisit earlier answers. Skipping a question restores that step’s defaults. [Step definitions](web/src/app/core/models.ts) · [Builder controls](web/src/app/builder/builder.html) · [Input handlers](web/src/app/builder/builder.ts)
+
+| Step | Interaction and consequence |
+|---|---|
+| Travellers | Solo sets one person and Couple sets two. Family, Friends and Group expose group-size controls. Changing the party type resets the child count. Pricing uses the whole party size. |
+| Travel style | Toggle any combination of eight interests, including food, nature and slow travel. An empty selection is valid. Selected buttons expose their pressed state. |
+| Destination | Choose India, abroad, surprise or a specific place. Specific-place autocomplete waits 200 milliseconds and starts at two characters. Selecting a suggestion stores its name and ID. An exact catalogue name can also resolve when advancing. Editing a selected name clears its stale ID. |
+| Dates | Choose flexible timing or enter a date range. A start date without an end date returns the traveller to this step when advancing. Switching to flexible clears the dates. |
+| Duration | Adjust the day count between 1 and 30. With a start date, changing the count moves the end date so that both endpoints count as travel days. |
+| Budget | Use a suggested amount, slider, custom whole-rupee input or unlimited setting. Unlimited is represented by a null budget. The custom field supports amounts beyond the slider’s ₹500,000 maximum. |
+| Pace | Relaxed schedules morning and evening. Balanced adds an afternoon slot. Packed uses early morning, late morning, afternoon and evening. |
+
+### Recommendations, editing and enquiry
+
+**Results.** While a request runs, four skeleton cards and a live status distinguish finding places from building a plan. Each recommendation shows country, name, pitch, expandable highlights, optional photo and estimated group total. “Plan this trip” passes the selected ID to the store. A valid empty result offers direct links to the budget and duration steps. A request error instead exposes the error message, retry and edit actions. Retry reruns the suggestion search. [Results template](web/src/app/builder/results.html)
+
+**Itinerary.** The summary displays coordinates, dates or flexible duration, party, pace, total and remaining budget. The day cards present activities by time slot, with inline swap options. The UI disables removal of the final day and the final activity within a day. A banner identifies a rules-based plan. “Choose a different place” appears when multiple suggestions exist. “Save as PDF” invokes the browser print dialog, where the available output destinations depend on the browser. [Itinerary view](web/src/app/builder/itinerary.html) · [Print and enquiry actions](web/src/app/builder/itinerary.ts)
+
+**Enquiry dialog.** General contact and itinerary follow-up share one form. The entry point supplies either an empty itinerary reference or a formatted snapshot of the edited plan. The dialog focuses the first tabbable element, displays field-specific validation and a notes counter, and guards against duplicate submission while a request is in flight. The delivery state distinguishes a successful email API response from saving the request to the server inbox. [Dialog logic](web/src/app/enquiry/enquiry.ts) · [Form and confirmation states](web/src/app/enquiry/enquiry.html)
+
+**Health dashboard.** This standalone page checks on load and on “Check again”. It disables the button during a check, updates a live results region and shows a localised check time. A valid report contains two provider records. If the response is unusable or the 30-second browser timeout expires, the API row shows “Unavailable” and both provider rows show “Unknown”. This distinction matters when diagnosing a broken frontend rewrite, since the browser cannot then observe either provider. [Frontend dashboard](web/public/health.html) · [API-hosted dashboard](api/wwwroot/health.html)
+
+### Design system and responsive behaviour
+
+Global SCSS maps the Angular Material green theme onto Rove’s CSS custom properties. Forest and ivory define primary controls and surfaces, ink anchors dark sections, and clay accents actions and progress. Headings and body text share Manrope Variable. Radius tokens distinguish inputs (8 px), buttons (12 px), cards (16 px) and larger features (24 px). Component styles apply those tokens to individual screens. [Global theme](web/src/styles.scss)
+
+The shared OptionTiles component renders labelled native radio groups. NumberField uses bounded increment and decrement buttons with a live value. Icon supplies common symbols. ScrollReveal updates a CSS property as a destination feature enters view, and the destination stylesheet limits its motion treatment to users who allow motion. These implementations provide specific keyboard and motion accommodations. Formal accessibility conformance remains unverified. [Option tiles](web/src/app/ui/option-tiles.ts) · [Numeric control](web/src/app/ui/number-field.ts) · [Scroll reveal](web/src/app/ui/scroll-reveal.ts) · [Destination styles](web/src/app/sections/destinations.scss)
+
+| Viewport or medium | Layout change |
+|---|---|
+| Desktop | Day cards occupy eight grid columns and the sticky summary occupies four on the right. |
+| Up to 991 px | The itinerary summary loses sticky positioning and appears above the day cards. [Itinerary styles](web/src/app/builder/itinerary.scss) |
+| Up to 767 px | Builder controls wrap and the primary action takes a full row. The footer becomes a single column. [Builder styles](web/src/app/builder/builder.scss) |
+| Up to 650 px | Recommendation cards wrap. The estimate and booking action share a full-width row. [Results styles](web/src/app/builder/results.scss) |
+| Up to 575 px | Activity rows stack and the header hides its destinations anchor. The hero and footer still provide destination navigation. [Header styles](web/src/app/sections/header.scss) |
+| Print | The itinerary receives print-specific layout rules and interactive actions are hidden. [Print styles](web/src/app/builder/itinerary.scss) |
+
 ## 8. Backend architecture
 
 [Program.cs](api/Program.cs) registers services, sets middleware policies and maps endpoints directly to handlers. [Models.cs](api/Models.cs) defines request, response, reference-data and model-output records. JSON uses web-style camelCase property names.
@@ -142,6 +216,37 @@ erDiagram
 
 There are no SQL primary or foreign keys, secondary indexes, views, database functions, triggers, row-level security policies or migrations. Catalogue lookups are linear and record validation runs in application code. Clearing browser history affects only that browser. The API exposes no route to retrieve inbox files.
 
+### Destination catalogue inventory
+
+Both cost columns are INR per person per day. The base covers stay, food and local transport. The activity allowance contributes to the typical estimate before applying the group budget. The rows follow the [catalogue source](api/Data/destinations.json).
+
+| ID | Name | Country | Region | Daily base (₹) | Daily activities (₹) | Travel-style tags |
+|---|---|---|---|---:|---:|---|
+| ladakh | Ladakh | India | India | 4500 | 2000 | Adventure, Nature |
+| kerala | Kerala | India | India | 3500 | 1500 | Nature, Slow travel, Wellness, Food |
+| goa | Goa | India | India | 4000 | 1500 | Beaches, Nightlife, Food |
+| jaipur | Jaipur | India | India | 3200 | 1200 | Culture, Food |
+| rishikesh | Rishikesh | India | India | 2800 | 1800 | Adventure, Wellness, Nature |
+| meghalaya | Meghalaya | India | India | 3000 | 1500 | Nature, Adventure, Slow travel |
+| kyoto | Kyoto | Japan | International | 11000 | 3000 | Culture, Food, Slow travel |
+| bali | Bali | Indonesia | International | 5500 | 2000 | Beaches, Wellness, Nature, Nightlife |
+| bangkok | Bangkok | Thailand | International | 5000 | 2000 | Food, Nightlife, Culture |
+| phuket | Phuket | Thailand | International | 5500 | 2200 | Beaches, Adventure, Nightlife |
+| lisbon | Lisbon | Portugal | International | 10000 | 2500 | Culture, Food, Nightlife, Slow travel |
+| dubai | Dubai | UAE | International | 11000 | 3500 | Nightlife, Adventure, Beaches |
+| majuli | Majuli | India | India | 2300 | 850 | Culture, Nature, Slow travel |
+| ziro | Ziro | India | India | 2900 | 1100 | Nature, Culture, Slow travel |
+| gushaini | Gushaini | India | India | 2700 | 1200 | Adventure, Nature |
+| chettinad | Karaikudi | India | India | 2600 | 950 | Food, Culture, Slow travel |
+| kannur | Kannur | India | India | 2600 | 950 | Beaches, Culture, Food |
+| bundi | Bundi | India | India | 2200 | 850 | Culture, Slow travel |
+| khanom | Khanom | Thailand | International | 3900 | 1400 | Beaches, Nature, Slow travel |
+| kampot | Kampot | Cambodia | International | 3500 | 1300 | Food, Nature, Slow travel |
+| tottori | Tottori | Japan | International | 7800 | 1900 | Adventure, Nature, Food |
+| kutaisi | Kutaisi | Georgia | International | 4600 | 1500 | Food, Culture, Adventure |
+| ipoh | Ipoh | Malaysia | International | 4100 | 1400 | Food, Culture, Nature |
+| tavira | Tavira | Portugal | International | 6800 | 1700 | Beaches, Food, Slow travel |
+
 ## 10. Authentication and security
 
 ```mermaid
@@ -157,7 +262,7 @@ flowchart LR
 
 Registration, login, logout, passwords, user tokens, authenticated sessions and role checks are absent. Provider credentials authenticate the backend to external services. Browser history is origin-local and can be accessed by someone using the same browser profile.
 
-The three planning POST routes share an AI rate-limit policy, configured by default for ten requests per remote IP per hour. Configured CORS origins control browser cross-origin access. They provide no caller identity. Planning requests carry group preferences, while the separate enquiry path handles name and email. The server searches parent directories for the nearest .env.local at startup and loads nonempty values into process environment variables. Credential values belong only in the server environment.
+The three planning POST routes share an AI rate-limit policy, configured for ten requests per remote IP per hour in the base settings and 200 per hour in the Development settings. Configured CORS origins control browser cross-origin access. They provide no caller identity. Planning requests carry group preferences, while the separate enquiry path handles name and email. The server searches parent directories for the nearest .env.local at startup and loads nonempty values into process environment variables. Credential values belong only in the server environment.
 
 ## 11. API and external integrations
 
@@ -173,6 +278,124 @@ The three planning POST routes share an AI rate-limit policy, configured by defa
 [GroqClient and EmailSender](api/Services.cs) use bearer-authenticated HTTPS. Groq receives planning prompts through the OpenAI-compatible chat/completions endpoint. The configured model is openai/gpt-oss-120b. The client requests JSON, deserialises message content and can try backup keys after provider rate limiting within a shared 20-second default timeout. Resend receives a plain-text enquiry addressed to the configured recipient with the traveller's reply-to address. Its client has an eight-second timeout and uses the provider's onboarding sender.
 
 [ServiceHealth](api/ServiceHealth.cs) probes the Groq models list and Resend domains endpoint concurrently with five-second HTTP timeouts. The report distinguishes missing configuration, permission errors, rate limiting and provider failures. A successful domain lookup verifies a different permission from sending an email.
+
+### API examples
+
+These source-derived examples illustrate the server’s rules-only path. The same JSON request is valid for both planning endpoints. One traveller has exactly enough for Ladakh’s daily base, leaving zero rupees for paid activities. The optional `seen` array may be supplied for suggestions. [API records](api/Models.cs) · [Handlers](api/Program.cs) · [Planner and fallback templates](api/TripPlanner.cs)
+
+**Request body for POST /api/suggestions and POST /api/itineraries**
+
+```json
+{
+  "who": "Solo",
+  "people": 1,
+  "kids": 0,
+  "styles": [
+    "Nature"
+  ],
+  "destMode": "specific",
+  "destinationId": "ladakh",
+  "days": 1,
+  "budget": 4500,
+  "pace": "Relaxed",
+  "startDate": null
+}
+```
+
+**Suggestions response (200).** The pitch and highlights below follow the fallback templates, including their pluralisation.
+
+```json
+{
+  "suggestions": [
+    {
+      "id": "ladakh",
+      "name": "Ladakh",
+      "country": "India",
+      "lat": 34.1526,
+      "lon": 77.5771,
+      "tags": [
+        "Adventure",
+        "Nature"
+      ],
+      "image": "/img/ladakh.jpg",
+      "pitch": "Ladakh is a strong match for nature, with plenty to fill 1 days.",
+      "highlights": [
+        "Sunrise nature walk around Ladakh",
+        "Guided outdoor adventure in Ladakh",
+        "Day trip to a nearby natural spot"
+      ],
+      "estimate": 4500
+    }
+  ],
+  "minBudget": null,
+  "maxDays": null
+}
+```
+
+**Itinerary response (200).** The fallback assigns two free templates to the relaxed pace slots in sequence.
+
+```json
+{
+  "destinationId": "ladakh",
+  "name": "Ladakh",
+  "country": "India",
+  "lat": 34.1526,
+  "lon": 77.5771,
+  "summary": "A relaxed 1-day plan for Ladakh, built from our standard activity themes.",
+  "dailyBase": 4500,
+  "days": [
+    {
+      "day": 1,
+      "title": "Day 1 in Ladakh",
+      "activities": [
+        {
+          "slot": "Morning",
+          "title": "Sunset at a local viewpoint",
+          "description": "Find a good spot and watch the light change.",
+          "cost": 0
+        },
+        {
+          "slot": "Evening",
+          "title": "Browse a local market",
+          "description": "See what is made and sold here.",
+          "cost": 0
+        }
+      ]
+    }
+  ],
+  "aiGenerated": false
+}
+```
+
+**POST /api/enquiries.** A general contact request supplies a name of 2–60 letters, spaces or hyphens, a valid email address and affirmative consent. Notes are optional (500 characters maximum). A booking enquiry can replace the null itinerary with up to 10,000 characters of plan text.
+
+```json
+{
+  "name": "Asha Rao",
+  "email": "asha@example.com",
+  "notes": "Please contact me about this trip.",
+  "consent": true,
+  "itinerary": null
+}
+```
+
+A successful email API call returns HTTP 200 with this body. Successful local inbox storage instead sets `delivery` to `"saved"`.
+
+```json
+{
+  "ok": true,
+  "delivery": "emailed"
+}
+```
+
+| Representative error | HTTP status | JSON response body |
+|---|---:|---|
+| Specific suggestion request with an unknown destination ID | 400 | `{"error":"Please choose a place from the list."}` |
+| Ladakh itinerary with the same inputs and a ₹4,499 budget | 400 | `{"error":"That budget is too low for this trip."}` |
+| Valid enquiry fields with consent set to false | 400 | `{"error":"Please agree to be contacted about this enquiry."}` |
+| Email fails and the fallback inbox cannot be written | 503 | `{"error":"We couldn't save your enquiry. Please try again."}` |
+
+For the ₹4,499 case, the suggestions endpoint answers HTTP 200 with `{"suggestions":[],"minBudget":4500,"maxDays":0}`. The itinerary endpoint rejects the requested plan because its base exceeds the budget.
 
 ## 12. Deployment architecture and topology
 
@@ -215,11 +438,22 @@ flowchart LR
 
 ## 14. Implementation details and worked traces
 
+| Decision | Application responsibility | Groq responsibility |
+|---|---|---|
+| Destination filtering and affordability | Filter catalogue entries by destination mode and require group base cost to fit a supplied budget. | None. |
+| Ranking and selection | Prioritise style matches, recent exposure and overlap count, then use a partly random tie-break. Select up to four IDs before requesting copy. | Supply a pitch and highlights for selected IDs. |
+| Pricing | Compute the floor, card estimate and activity cap from catalogue rates, party size, duration and budget. Round generated activity costs and enforce the cap. | Propose approximate whole-group costs for individual activities and swap options. |
+| Activity generation | Set the number of days and slots from the answers. Assign slot labels and retain control of the final plan. | Propose summary, day titles, activities, descriptions and alternatives. |
+| Validation | Check plan dimensions and required titles, replace the most expensive activities with free ones until the sum fits, and filter swap options by their permitted cost. | Return structured JSON for the application to evaluate. |
+| Fallback planning | Use catalogue copy and server templates when generation fails validation or is unavailable. The browser has its own catalogue planner for selected API failures. | No role in either fallback. |
+
+The spending rule applies to the final group estimate. With a budget, the activity allowance is the lesser of the typical trip estimate and the budget, minus the group base floor. That ceiling is enforced in code even if the model proposes a higher total. [TripPlanner](api/TripPlanner.cs)
+
 **Matching and pricing.** TripStore.find calls Api.suggest and sends previously shown destination IDs. TripPlanner.Normalize clamps people to 1–20, children to the group size and days to 1–30, filters styles and canonicalises the date. SuggestAsync filters by geography and base affordability. A style match receives priority, then less recently seen choices, overlap count and a partially random tie-break. Groq can supply card copy for the selected IDs. The catalogue controls destination identity and cost.
 
-For example, consider illustrative rates of ₹2,000 base and ₹500 activities per person per day. Two people for three days have a base floor of ₹12,000 and a typical estimate of ₹15,000. With a ₹13,000 group budget, activities may total ₹1,000. At ₹11,000 the destination fails the base-cost check. This same floor governs the itinerary endpoint.
+For example, the Ladakh catalogue entry assigns ₹4,500 base and ₹2,000 activities per person per day. Two people for three days have a base floor of ₹27,000 and a typical estimate of ₹39,000. With a ₹30,000 group budget, the card shows ₹30,000 and all activities together may cost up to ₹3,000. With ₹26,000, Ladakh fails the three-day base-cost check. In specific-place mode the result can offer two days, calculated by dividing ₹26,000 by the ₹9,000 group daily base and rounding down. This same floor governs the itinerary endpoint.
 
-**Building and editing.** TripStore.pick calls Api.itinerary. BuildAsync asks for the requested number of days and slots. PlanIsValid checks the shape and titles. Accepted plans receive server-assigned slots and nonnegative activity estimates rounded to hundreds. EnforceCap replaces expensive activities with free alternatives until the total fits. An invalid or unavailable model result invokes a template planner with a remaining activity allowance. The browser calculates the current total as group daily base times remaining days plus remaining activity costs. Removing a day renumbers subsequent days. For a swap, openSwap calculates the budget left after excluding the old activity, and applySwap saves the edited snapshot.
+**Building and editing.** TripStore.pick calls Api.itinerary. BuildAsync asks for the requested number of days and slots. PlanIsValid checks the shape and titles. Accepted plans receive server-assigned slots and nonnegative activity estimates rounded to hundreds. EnforceCap replaces expensive activities with free alternatives until the total fits. An invalid or unavailable model result invokes a template planner with a remaining activity allowance. The browser calculates the current total as group daily base times remaining days plus remaining activity costs. Removing a day renumbers subsequent days and reduces the total by the group daily base and the removed activities. The original builder answers remain in the snapshot. For fixed-date trips the sidebar continues to display that original date range after day removal. For a swap, openSwap calculates the budget left after excluding the old activity, and applySwap saves the edited snapshot.
 
 **Fallback boundary.** When the API itself is unreachable, [catalogue-planner.ts](web/src/app/core/catalogue-planner.ts) can search the bundled JSON and generate self-guided plans with zero-cost activities. The Angular adapter activates this for timeouts, status 0, HTTP parsing errors reported as 200, 404, 405 and server errors. The autocomplete timeout is 12 seconds and the other catalogue-backed requests use 25 seconds. Validation errors and 429 responses propagate. Swaps and enquiries require a reachable API.
 
